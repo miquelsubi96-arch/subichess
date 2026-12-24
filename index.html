@@ -192,6 +192,7 @@ button.ln:hover{transform:none;box-shadow:none;border-color:var(--line)}
 /* promotion, endings, tactics and clock */
 .bd{position:relative}.promo{position:absolute;width:12.5%;z-index:4;display:flex;flex-direction:column;background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 8px 26px rgba(5,10,40,.5)}
 .stage .promo button{all:unset;aspect-ratio:1;width:100%;cursor:pointer;display:block}.stage .promo button:hover,.stage .promo button:focus-visible{background:#ffd76a}.promo svg{display:block;width:100%;height:100%}
+.sheet .seg.sm{margin-top:-8px;padding:3px}.sheet .seg.sm button{min-height:30px;padding:3px 8px;font-size:14px}
 .les ol{margin:6px 0 0;padding-left:22px}.les li{margin:5px 0;font-size:16px}.les li::marker{font-weight:700;color:var(--mut)}.les .dem{margin:0 0 14px;width:100%}.ch .dh{font-weight:500;font-size:15px;color:inherit;opacity:.8}
 .moves button{all:unset;padding:6px 8px;border-radius:6px;cursor:pointer;font-weight:550;color:var(--mut)}.moves button:hover{background:var(--tint)}.moves button.on{background:var(--acc);color:var(--accink)}.moves button:focus-visible{outline:2px solid var(--acc)}
 .les b{display:block;margin-top:13px;font-size:15px}.les b:first-child{margin-top:0}.les p{margin-top:2px;font-size:16px}
@@ -1220,7 +1221,7 @@ function readPGN(text){
 }
 /* ───── endings, played out against the engine ───── */
 const enKey=e=>'en_'+e.id,tKey=x=>'t_'+x.id,rKey=x=>'r_'+x.id;
-const ENDORD=['p1','m2','p2','p8','t1','t2','p3','p7','q1','t3','p9','r1','t9','p4','p6','t4','q2','a1','m1','p10','x6','x8','t12','p5','q3','t10','p22','p17','x1','t11','p11','r6','t8','r4','x10','x9','a2','p12','m3','r3','r8','t7','a3','p15','x2','p14','t5','t6','q7','a4','r2','p18','q6','t13','p21','a7','x3','p16','q4','t16','t18','a5','p13','x4','r7','r10','t14','a8','p19','q5','a9','x13','m4','t15','a6','a13','x5','p20','a10','x14','r9','r5','t17','x12','x11','a11','a12','x7','r11','t19','m7','m5','m6'];
+const ENDORD=['p1','m2','p2','p8','t1','t2','p3','p7','q1','t3','p9','r1','t9','p4','p6','t4','q2','a1','m1','p10','x6','t12','p5','q3','t10','p22','p17','x1','t11','p11','r6','t8','r4','a2','p12','m3','r3','r8','t7','a3','p15','x2','p14','t5','t6','q7','a4','r2','p18','q6','t13','p21','a7','x3','p16','q4','t16','t18','a5','p13','x4','r7','r10','t14','a8','p19','q5','a9','x13','m4','t15','a6','a13','x5','p20','a10','x14','r9','r5','t17','x12','x11','a11','a12','x7','r11','t19','m7','m5','m6'];
 const endName=e=>e.name,ENDW=150,ENDD=-170;
 const material1=fen=>{const m={w:'',b:''};for(const c of fen.split(' ')[0])if(/[a-z]/i.test(c))m[c<'a'?'w':'b']+=c.toLowerCase();return m};
 /* a clock for the player only. The rest of the page keeps using runClock */
@@ -1235,7 +1236,7 @@ function vEnds(){
   app.innerHTML=`<div class="page">${hd('ends','Finals')}<p class="lead">${DATA.ends.length} finals que has de saber, jugats fins al final contra el motor. Si una jugada deixa anar la victòria o les taules, t'ho dic a l'acte.</p>
   <div class="acts2">${nx?`<button class="pri" id="deck">${due?`Repassa'n ${Math.min(5,due)}`:DATA.ends.some(e=>seen(enKey(e)))?'Següent final':'Comença'}<kbd>Intro</kbd></button>`:''}<button id="clk">${settings.endclk?'Rellotge: 60 s per final':'Sense rellotge'}</button></div>
   <div class="themes"><button data-th="" class="${th?'':'on'}"><b>Tots</b><small>${dom(DATA.ends)} de ${DATA.ends.length} dominats</small><u style="--p:${100*dom(DATA.ends)/DATA.ends.length}%"></u></button>${DATA.themes.map(t=>{const a=DATA.ends.filter(e=>e.th===t.id);return `<button data-th="${t.id}" class="${th===t.id?'on':''}"><b>${esc(t.name)}</b><small>${dom(a)} de ${a.length}</small><u style="--p:${100*dom(a)/a.length}%"></u></button>`}).join('')}</div>
-  <div class="two"><div>${DATA.themes.filter(t=>!th||t.id===th).map(t=>`<h3 class="sec">${esc(t.name)}</h3><p class="mut" style="margin-bottom:6px">${esc(t.sub)}</p>${L.filter(e=>e.th===t.id).map(e=>`<button class="ln" data-e="${e.id}" ${pk(e.ps[0][0],turnOf(e.ps[0][0])==='b',null,e.rule)}><span class="nm"><b>${esc(e.name)}</b><small>${esc(e.rule)}</small></span>${e.ps.length>1?`<span class="mut num">${e.ps.length} posicions</span>`:''}<span class="chip ${e.ps[0][1]==='W'?'th':''}">${e.ps[0][1]==='W'?'guanya':'salva'}</span>${dots(enKey(e))}</button>`).join('')}`).join('')}
+  <div class="two"><div>${DATA.themes.filter(t=>!th||t.id===th).map(t=>`<h3 class="sec">${esc(t.name)}</h3><p class="mut" style="margin-bottom:6px">${esc(t.sub)}</p>${L.filter(e=>e.th===t.id).map(e=>`<button class="ln" data-e="${e.id}" ${pk(e.ps[0][0],turnOf(e.ps[0][0])==='b',null,e.rule)}><span class="nm"><b>${esc(e.name)}</b><small>${esc(e.rule)}</small></span>${e.ps.length>1?`<span class="mut num">${e.ph?e.ph.length+' fases':e.ps.length+' posicions'}</span>`:''}<span class="chip ${e.ps[0][1]==='W'?'th':''}">${e.ps[0][1]==='W'?'guanya':'salva'}</span>${dots(enKey(e))}</button>`).join('')}`).join('')}
   <p class="credit">Posicions teòriques clàssiques, comprovades amb taules de finals o, quan hi ha més de quatre peces, amb l'Stockfish. El temari segueix el de «Los 100 finales que hay que saber», de Jesús de la Villa, i <a href="https://lichess.org/study/3FphrK6k">un estudi de Lichess</a> que s'hi basa. Les explicacions són pròpies.</p></div>${peekHTML}</div></div>`;
   app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{S.th=b.dataset.th||null;render()});
   app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>go({view:'end',id:b.dataset.e,back:{view:'ends',th:S.th}}));
@@ -1244,11 +1245,19 @@ function vEnds(){
   $('#clk').onclick=()=>{settings.endclk=!settings.endclk;persistLocal();render()};bindPeek();
 }
 function nextEnds(n,dueOnly){const o=DATA.ends.slice().sort((a,b)=>ENDORD.indexOf(a.id)-ENDORD.indexOf(b.id)),d=o.filter(e=>isDue(enKey(e))).sort((a,b)=>rec(enKey(a)).box-rec(enKey(b)).box);return d.concat(dueOnly?[]:o.filter(e=>!seen(enKey(e)))).slice(0,n)}
-const lesson=(e,btn)=>`<div class="plan les">${btn?'<button class="dem" data-dem>Mostra-m\'ho al taulell</button>':''}<b>La idea</b><p>${esc(e.idea)}</p>${e.how?`<b>Com es fa, pas a pas</b><ol>${e.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}<b>Per recordar</b><p>${esc(e.rule)}</p>${e.lim?`<b>Quan surt i quan no</b><p>${esc(e.lim)}</p>`:''}<b>L'error típic</b><p>${esc(e.slip)}</p></div>`;
+/* an ending with phases reads its lesson from the phase the position belongs to */
+const OLDX={x8:0,x10:5,x9:7},endOf=()=>{if(OLDX[S.id]!=null){S.pi=OLDX[S.id]+(S.pi||0);S.id='x6'}return DATA.ends.find(x=>x.id===S.id)};
+const phOf=(e,pi)=>{if(!e.ph)return e;const i=e.ph.findIndex(p=>pi<p.a+p.k),p=e.ph[i];return Object.assign({},e,{idea:p.idea,how:p.how,rule:p.rule,lim:p.lim,slip:p.slip,pn:i,ph0:p.a,phk:p.k,phn:p.n})};
+const phDone=(id,i,v)=>{const o=settings.ph=settings.ph||{},a=o[id]=o[id]||{};if(v){a[i]=1;persistLocal()}return !!a[i]};
+const endTabs=(e,pi)=>{const seg=(a,w)=>`<div class="seg ${w||''}">${a.join('')}</div>`,b=(i,on,t)=>`<button data-pi="${i}" class="${on?'on':''}">${t}</button>`;
+  if(!e.ph)return e.ps.length>1?seg(e.ps.map((p,i)=>b(i,i===pi,`Posició ${i+1}`))):'';
+  return seg(e.ph.map((p,i)=>b(p.a,i===e.pn,`${phDone(e.id,i)?'✓ ':''}Fase ${i+1}`)))+(e.phk>1?seg(Array.from({length:e.phk},(_,i)=>b(e.ph0+i,e.ph0+i===pi,`Pos. ${i+1}`)),'sm'):'')};
+const lesson=(e,btn)=>`<div class="plan les">${btn?'<button class="dem" data-dem>Mostra-m\'ho al taulell</button>':''}${e.gen?`<b>Com s'estudia</b><p>${esc(e.gen)}</p><ol>${e.ph.map((p,i)=>`<li>${i===e.pn?'<strong>':''}${esc(p.n)}${i===e.pn?'</strong>':''}</li>`).join('')}</ol>`:''}<b>La idea</b><p>${esc(e.idea)}</p>${e.how?`<b>Com es fa, pas a pas</b><ol>${e.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}<b>Per recordar</b><p>${esc(e.rule)}</p>${e.lim?`<b>Quan surt i quan no</b><p>${esc(e.lim)}</p>`:''}<b>L'error típic</b><p>${esc(e.slip)}</p></div>`;
 /* the ending played by itself on the board, with the reason for every move */
+const phCtx=e=>e.ph?`Fase ${e.pn+1}: ${e.phn.replace(/^./,c=>c.toLowerCase())}`:DATA.themes.find(t=>t.id===e.th).name;
 function vDemo(){
-  const e=DATA.ends.find(x=>x.id===S.id),n=e.ps.length,pi=S.pi||0,[F0,goal]=e.ps[pi],[intro,mv]=e.dem[pi],me=turnOf(F0),him=me==='w'?'negres':'blanques';
-  trainerShell(e.name,subOf(),me,n>1?`<div class="seg">${e.ps.map((p,i)=>`<button data-pi="${i}" class="${i===pi?'on':''}">${n>3?'Pos.':'Posició'} ${i+1}</button>`).join('')}</div>`:'','',DATA.themes.find(t=>t.id===e.th).name+' · demostració');
+  const e0=endOf(),pi=S.pi||0,e=phOf(e0,pi),[F0,goal]=e.ps[pi],[intro,mv]=e.dem[pi],me=turnOf(F0),him=me==='w'?'negres':'blanques';
+  trainerShell(e.name,subOf(),me,endTabs(e,pi),'',phCtx(e)+' · demostració');
   const back=()=>go(Object.assign({},S,{view:'end',pi,acc:S.acc||null}));
   $('#back').onclick=back;app.querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>go(Object.assign({},S,{pi:+b.dataset.pi,acc:null})));
   /* every ply; the stops are the explained moves, his silent answers are played on the way */
@@ -1269,9 +1278,9 @@ function vDemo(){
   $('#extra').before($('#moves'));$('#extra').innerHTML=lesson(e);const ht=$('.sheet .how');if(ht)ht.remove();show1();
 }
 function vEnd(){
-  const e=DATA.ends.find(x=>x.id===S.id),n=e.ps.length,pi=S.pi!=null?S.pi:S.q?rec(enKey(e)).n%n:0,[F0,goal,first]=e.ps[pi],color=turnOf(F0),me=color,op=other(color),win=goal==='W',isNew=!seen(enKey(e)),acc=S.acc||{miss:0,helped:false};
+  const e0=endOf(),n=e0.ps.length,pi=S.pi!=null?S.pi:S.q?rec(enKey(e0)).n%n:0,e=phOf(e0,pi),[F0,goal,first]=e.ps[pi],color=turnOf(F0),me=color,op=other(color),win=goal==='W',isNew=!seen(enKey(e)),acc=S.acc||{miss:0,helped:false};
   let st=[],fen=F0,miss=0,helped=false,hint=0,own=0,over=false,busy=false,shown=false,promo=0,clk=null,cnt={},free=false;
-  trainerShell(e.name,subOf(),color,n>1&&!S.q?`<div class="seg">${e.ps.map((p,i)=>`<button data-pi="${i}" class="${i===pi?'on':''}">${n>3?'Pos.':'Posició'} ${i+1}</button>`).join('')}</div>`:'','',DATA.themes.find(t=>t.id===e.th).name);
+  trainerShell(e.name,subOf(),color,S.q?'':endTabs(e,pi),'',phCtx(e));
   $('#back').onclick=goBack;app.querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>go(Object.assign({},S,{pi:+b.dataset.pi,acc:null})));
   const task=`<span class="mv">${win?(e.th==='m'?'Fes mat':'Guanya'):'Salva les taules'}</span><p>Jugues amb ${me==='w'?'blanques':'negres'} i et toca. ${win?(e.th==='m'?'Fins al mat.':'El motor es defensarà tan bé com pugui.'):'Amb una bona defensa no et poden guanyar.'}</p>`;
   const draw=(u,anim)=>{setBoard(fen,{last:u,anim,onMove:!over&&!busy&&turnOf(fen)===me?tryMove:null});$('#moves').innerHTML=st.map(x=>`<span>${esc(x.lab)}</span>`).join('');if(clk&&!over&&turnOf(fen)===me&&!busy)clk.run()};
@@ -1283,14 +1292,16 @@ function vEnd(){
   const sol=async()=>{if(busy||over)return;helped=true;const f=fen,t=alive(),b=await best();if(!b||!t()||f!==fen)return;B.arrows=[[b,'#15781b']];paint();card();coach(`Aquí va bé <b>${esc(seqText(f,[b],1))}</b>. Fes-la al taulell.`,'warn')};
   const undo=()=>{if(busy)return;while(st.length){const x=st.pop();fen=x.before;if(turnOf(fen)===me)break}own=Math.max(0,own-1);over=false;draw(st.length?st[st.length-1].u:null);base();coach('Et toca.')};
   const push=(u,m)=>{st.push({before:fen,u:m.uci,lab:`${numOf(fen)} ${m.san}`});fen=m.fen;snd(m.cap);const k=keyOf(fen);cnt[k]=(cnt[k]||0)+1;return cnt[k]};
+  const known=new Set();{let q=F0;(e.dem?e.dem[pi][1]:[]).forEach(([u])=>{known.add(keyOf(q)+u);q=doMove(q,u).fen})}
   const again=()=>go(Object.assign({},S,{pi,acc:null}));
   /* the exercise is over: ok, or a clock/50-move failure */
   const finish=(ok,txt,qr)=>{
     over=true;busy=false;if(clk)clk.stop();B.onMove=null;const M=acc.miss+miss,H=acc.helped||helped,last=S.q||pi===n-1;
     if(ok)sound('good');else{sound('bad')}
     let foot='';if(!ok||last){const r=grade(enKey(e),ok?M:Math.max(2,M),H);foot=`<p class="mut">${ok&&!M&&!H?`Net. Torna d'aquí a ${DAYS[r.box]} ${DAYS[r.box]===1?'dia':'dies'}.`:'El tornarem a veure aviat.'}</p>`}
+    const pe=e.ph&&!S.q&&ok&&pi===e.ph0+e.phk-1;if(pe){phDone(e.id,e.pn,1);if(!last)foot=`<p>Fase ${e.pn+1} feta. ${e.pn<e.ph.length-1?`Ara ve la ${e.pn+2}: ${esc(e.ph[e.pn+1].n.replace(/^./,c=>c.toLowerCase()))}.`:''}</p>`}
     draw(st.length?st[st.length-1].u:null);if(ok)stamp('good');coach(`<span class="mv">${ok?'✓ ':''}${txt}</span>${foot}`,ok?'good':'bad');card();
-    ctrl([S.q?[nextLbl(),()=>runQueue(S.q,S.qi+1),'pri','next']:ok&&!last?['Posició següent',()=>go(Object.assign({},S,{pi:pi+1,acc:{miss:M,helped:H}})),'pri','next']:ok?['Següent final',()=>{const i=ENDORD.indexOf(e.id),nx=nextEnds(1)[0]||DATA.ends.find(x=>x.id===ENDORD[(i+1)%ENDORD.length]);go({view:'end',id:nx.id,back:S.back})},'pri','next']:['Torna-hi',again,'pri','retry'],['Repeteix',again],qr&&!S.q&&['Aprèn dama contra torre',()=>go({view:'end',id:'x6',back:S.back})],ok&&win&&!/mat/i.test(txt)&&['Segueix fins al mat',()=>go({view:'play',fen,color,from:Object.assign({},S,{pi})})]]);
+    ctrl([S.q?[nextLbl(),()=>runQueue(S.q,S.qi+1),'pri','next']:ok&&!last?[pe?'Fase següent':'Posició següent',()=>go(Object.assign({},S,{pi:pi+1,acc:{miss:M,helped:H}})),'pri','next']:ok?['Següent final',()=>{const i=ENDORD.indexOf(e.id),nx=nextEnds(1)[0]||DATA.ends.find(x=>x.id===ENDORD[(i+1)%ENDORD.length]);go({view:'end',id:nx.id,back:S.back})},'pri','next']:['Torna-hi',again,'pri','retry'],['Repeteix',again],qr&&!S.q&&['Aprèn dama contra torre',()=>go({view:'end',id:'x6',back:S.back})],ok&&win&&!/mat/i.test(txt)&&['Segueix fins al mat',()=>go({view:'play',fen,color,from:Object.assign({},S,{pi})})]]);
   };
   const converted=()=>{const m=material1(fen);return win&&e.th!=='m'&&m[op]==='k'&&/[qr]/.test(m[me])};
   const tryMove=async u=>{
@@ -1303,7 +1314,7 @@ function vEnd(){
     if(converted())return finish(true,'Guanyat!');
     const t=alive(),a=await Eng.ask(fen,{ms:own===1&&first?260:300});if(!t()||over)return;
     if(!a||!a.lines[0]){busy=false;coach('El motor no s\'ha pogut carregar en aquest navegador i no et puc contestar.','warn');return}
-    const cp=-a.lines[0].cp,good=free?true:own===1&&first&&first.length&&f===F0?first.includes(m.uci):cp>=(win?ENDW:ENDD);
+    const cp=-a.lines[0].cp,good=free||known.has(keyOf(f)+m.uci)?true:own===1&&first&&first.length&&f===F0?first.includes(m.uci):cp>=(win?ENDW:ENDD);
     if(!good){miss++;return fail(f,m,a.lines[0].pv,win?(cp<=-200?'Ara perds.':'Ara són taules.'):'Ara perds.')}
     stamp('good');const rm=doMove(fen,a.best);if(!rm)return;const note=own===1?describe(f,m.uci):'';
     later(()=>{const rp=push(a.best,rm);busy=false;hint=0;const g2=newGame(fen);draw(rm.uci,true);
